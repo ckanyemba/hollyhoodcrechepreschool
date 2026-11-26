@@ -67,7 +67,7 @@ Images and videos go to `hollywood-star/gallery/…` and the logo to `hollywood-
 
 Create two Vercel projects from this repo:
 
-- **client**: Root Directory `client`. Env vars: `NEXT_PUBLIC_API_URL` (the server's URL) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- **client**: Root Directory `client`. One env var: `API_URL` (the server's URL). It is server-only: the browser calls the site's own `/api/*` paths and Next.js forwards them to the API, so no `NEXT_PUBLIC_*` variables are needed. The Google client ID is served by the API (`/api/auth/config`).
 - **server**: Root Directory `server`. Env vars: everything in `server/.env.example`, with `CLIENT_ORIGIN` set to the client's live URL.
 
 In Atlas, allow network access from `0.0.0.0/0` (Vercel has no fixed IP addresses).

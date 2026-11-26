@@ -75,8 +75,21 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!gsiReady || token || checking || !buttonRef.current) return;
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-    if (!clientId) return setAuthError("NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set.");
+    let cancelled = false;
+    // The Google client ID comes from the API server's GOOGLE_CLIENT_ID, so the client has no env var for it.
+    api("/api/auth/config")
+      .then(({ googleClientId }) => {
+        if (cancelled || !buttonRef.current) return;
+        if (!googleClientId) return setAuthError("Google sign-in is not configured on the server (GOOGLE_CLIENT_ID).");
+        initGoogle(googleClientId);
+      })
+      .catch(() => !cancelled && setAuthError("Can't reach the server. Please try again shortly."));
+    return () => {
+      cancelled = true;
+    };
+  }, [gsiReady, token, checking]);
+
+  function initGoogle(clientId) {
     window.google.accounts.id.initialize({
       client_id: clientId,
       callback: async ({ credential }) => {
@@ -92,7 +105,7 @@ export default function AdminPage() {
       },
     });
     window.google.accounts.id.renderButton(buttonRef.current, { theme: "outline", size: "large", shape: "pill" });
-  }, [gsiReady, token, checking]);
+  }
 
   return (
     <>
