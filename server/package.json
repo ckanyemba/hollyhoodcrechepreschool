@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node src/index.js",
-    "upload-media": "node --env-file-if-exists=.env scripts/upload-media.js"
+    "upload-media": "node --env-file-if-exists=.env scripts/upload-media.js",
+    "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js",
+    "seed:demo:remove": "node --env-file-if-exists=.env scripts/seed-demo.js --remove"
   },
   "engines": {
     "node": ">=20"

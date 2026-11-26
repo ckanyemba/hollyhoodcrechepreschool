@@ -63,6 +63,19 @@ Images and videos go to `hollywood-star/gallery/…` and the logo to `hollywood-
 
 `Data/` is git-ignored on purpose, because it contains photos of children. Make sure parents have consented to their children's photos appearing on the public website; anything can be hidden from the Gallery admin.
 
+### Demo data for reviewing the admin
+
+```bash
+cd server
+npm run seed:demo            # adds fictional demo data
+npm run seed:demo -- --reset # re-creates it with dates relative to today
+npm run seed:demo:remove     # deletes exactly what the seed created
+```
+
+The seed adds 18 learners (15 active, 2 on the waiting list, 1 who left) with guardians and medical notes, 8 staff, 23 enquiries at every pipeline stage, about 12 months of fee payments (including arrears and a part payment), and 14 weeks of attendance. That is enough for every chart, forecast and insight on the Overview to show something.
+
+All people are fictional (`example.com` emails, `000` phone numbers). The seed doesn't touch Settings or gallery media, so the public website is unaffected. Every record it creates is listed in a `demo_seed` collection, so removal never deletes real data. To keep demo data completely separate, point `MONGODB_URI` at a different database name first, e.g. `…mongodb.net/hollywoodstar-demo`.
+
 ## Deploying to Vercel
 
 Create two Vercel projects from this repo:
