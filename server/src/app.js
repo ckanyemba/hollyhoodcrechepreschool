@@ -4,6 +4,7 @@ const { connectDb } = require("./db");
 const enquiryRoutes = require("./routes/enquiries");
 const authRoutes = require("./routes/auth");
 const adminRoutes = require("./routes/admin");
+const mediaRoutes = require("./routes/media");
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use("/api", async (_req, _res, next) => {
 });
 
 app.use("/api/enquiries", enquiryRoutes);
+app.use("/api/media", mediaRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 
@@ -36,8 +38,11 @@ app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 app.use((err, _req, res, _next) => {
   console.error(err);
   if (err.name === "ValidationError") {
-    return res.status(400).json({ error: "Please check the form fields.", details: err.errors });
+    return res.status(400).json({ error: `Please check: ${Object.keys(err.errors).join(", ")}` });
   }
+  if (err.name === "CastError") return res.status(400).json({ error: `Invalid value for ${err.path}` });
+  if (err.code === 11000) return res.status(409).json({ error: "That record already exists." });
+  if (err.http_code) return res.status(502).json({ error: `Cloudinary: ${err.message}` });
   res.status(500).json({ error: "Something went wrong on our side." });
 });
 

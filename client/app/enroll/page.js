@@ -16,7 +16,7 @@ export default async function EnrollPage({ searchParams }) {
       <section className="page-hero">
         <div className="container">
           <p className="eyebrow">Enrolment</p>
-          <h1>Join the Hollyhood family</h1>
+          <h1>Join the Hollywood Star family</h1>
           <p className="lead">Enrolment is open all year, subject to space in each room.</p>
         </div>
       </section>

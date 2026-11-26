@@ -1,53 +1,51 @@
 import Link from "next/link";
 import { programs, site } from "@/lib/site";
+import { getGallery } from "@/lib/media";
+import Logo from "@/components/Logo";
+import MediaGrid from "@/components/MediaGrid";
 
 const reasons = [
-  { icon: "🛡️", title: "Safe & secure", text: "Controlled access, trained first-aiders on every shift and a strict pick-up policy." },
-  { icon: "🌱", title: "Learning through play", text: "Age-appropriate activities that build curiosity, confidence and early skills." },
-  { icon: "🍎", title: "Healthy meals", text: "Fresh breakfast, lunch and snacks prepared daily, with allergies catered for." },
-  { icon: "💬", title: "Daily updates", text: "You'll know how your child ate, slept and played, every single day." },
+  { icon: "🎨", title: "Play-based learning", text: "Creativity, music, stories and hands-on play that spark curiosity every day." },
+  { icon: "🛡️", title: "Safe & caring", text: "A secure centre with loving, attentive practitioners who know every child by name." },
+  { icon: "🏅", title: "Registered ECD centre", text: `Registered NPO ${site.npo} with ECD ID ${site.ecdId.split(" ")[0]} (Bronze Certificate).` },
+  { icon: "🌍", title: "Outings & celebrations", text: "Heritage days, Springbok days, zoo trips and concerts that build confidence." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const media = await getGallery({ limit: 12 });
+  const photos = media.filter((m) => m.resourceType === "image");
+  const showcase = [...media.filter((m) => m.featured), ...photos.filter((m) => !m.featured)].slice(0, 8);
+
   return (
     <>
       <section className="hero">
         <div className="container hero-inner">
           <div>
-            <p className="eyebrow">Daycare · Preschool · Aftercare</p>
+            <p className="eyebrow on-blue">⭐ {site.tagline}</p>
             <h1>
-              Where little ones <span className="highlight">bloom</span>
+              Every child is the <span className="gold">star</span> of their own learning journey
             </h1>
-            <p className="lead">
-              {site.tagline} At {site.name} we care for children from 3 months to 9 years in a home-from-home
-              setting full of laughter, routine and play.
-            </p>
+            <p className="lead">{site.intro}</p>
             <div className="btn-row">
-              <Link href="/enroll" className="btn btn-primary">
-                Start enrolment
+              <Link href="/enroll" className="btn btn-gold">
+                Enrol your child
               </Link>
-              <Link href="/contact" className="btn btn-ghost">
+              <Link href="/contact" className="btn btn-outline-light">
                 Book a visit
               </Link>
             </div>
           </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="blob blob-a" />
-            <div className="blob blob-b" />
-            <div className="hero-card">
-              <span className="hero-emoji">🧸</span>
-              <strong>Open weekdays</strong>
-              <span>{site.hours[0].time}</span>
-            </div>
+          <div className="hero-badge">
+            <Logo size={340} priority />
           </div>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <div className="section-head">
-            <p className="eyebrow">Why parents choose us</p>
-            <h2>Care you can count on</h2>
+          <div className="section-head center">
+            <p className="eyebrow">Welcome</p>
+            <h2>{site.welcome}</h2>
           </div>
           <div className="grid-4">
             {reasons.map((r) => (
@@ -64,13 +62,13 @@ export default function Home() {
       <section className="section section-tint">
         <div className="container">
           <div className="section-head">
-            <p className="eyebrow">Our programmes</p>
-            <h2>A room for every stage</h2>
+            <p className="eyebrow">Our classes</p>
+            <h2>A place for every little star</h2>
           </div>
-          <div className="grid-4">
+          <div className="grid-3">
             {programs.map((p) => (
               <Link key={p.id} href={`/programs#${p.id}`} className="card program-card" style={{ "--accent": p.colour }}>
-                <span className="pill">{p.ages}</span>
+                <span className="pill">{p.group} · {p.ages}</span>
                 <h3>{p.name}</h3>
                 <p>{p.summary}</p>
                 <span className="card-link">Learn more →</span>
@@ -80,18 +78,35 @@ export default function Home() {
         </div>
       </section>
 
+      {showcase.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <div className="section-head row-head">
+              <div>
+                <p className="eyebrow">Life at Hollywood Star</p>
+                <h2>Moments that make us smile</h2>
+              </div>
+              <Link href="/gallery" className="btn btn-blue">
+                See the full gallery
+              </Link>
+            </div>
+            <MediaGrid items={showcase} size={360} />
+          </div>
+        </section>
+      )}
+
       <section className="section">
         <div className="container cta">
           <div>
-            <h2>Come and see us</h2>
-            <p>Spaces fill up quickly. Book a tour, meet our team and see the rooms for yourself.</p>
+            <h2>Come and meet us</h2>
+            <p>We&apos;re in the Embassy Building on Bree Street, in the heart of Johannesburg. Call, WhatsApp or pop in for a tour.</p>
           </div>
           <div className="btn-row">
-            <Link href="/enroll" className="btn btn-primary">
+            <Link href="/enroll" className="btn btn-gold">
               Enrol now
             </Link>
-            <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="btn btn-ghost">
-              Call {site.phone}
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
+              WhatsApp {site.phone}
             </a>
           </div>
         </div>

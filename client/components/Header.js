@@ -9,7 +9,8 @@ import Logo from "./Logo";
 const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About us" },
-  { href: "/programs", label: "Programmes" },
+  { href: "/programs", label: "Classes" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -22,29 +23,22 @@ export default function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand" onClick={() => setOpen(false)}>
-          <Logo />
-          <span>{site.name}</span>
+          <Logo size={46} priority />
+          <span>
+            {site.shortName}
+            <small>Nursery &amp; Pre-School</small>
+          </span>
         </Link>
-        <button
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="site-nav"
-          onClick={() => setOpen((o) => !o)}
-        >
+        <button className="menu-toggle" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
           {open ? "Close" : "Menu"}
         </button>
         <nav id="site-nav" className={`site-nav ${open ? "open" : ""}`}>
           {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={pathname === l.href ? "active" : ""}
-              onClick={() => setOpen(false)}
-            >
+            <Link key={l.href} href={l.href} className={pathname === l.href ? "active" : ""} onClick={() => setOpen(false)}>
               {l.label}
             </Link>
           ))}
-          <Link href="/enroll" className="btn btn-primary" onClick={() => setOpen(false)}>
+          <Link href="/enroll" className="btn btn-gold" onClick={() => setOpen(false)}>
             Enrol now
           </Link>
         </nav>

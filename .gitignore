@@ -1,0 +1,6 @@
+node_modules
+.env
+.env.local
+# Photos/videos of learners: keep out of git, they live in Cloudinary
+Data/
+data/
