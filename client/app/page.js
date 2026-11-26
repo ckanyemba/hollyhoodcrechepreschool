@@ -21,7 +21,7 @@ export default async function Home() {
   return (
     <>
       <section className="hero">
-        <Image src={heroBackground} alt="" fill priority sizes="100vw" placeholder="blur" className="hero-bg" />
+        <Image src={heroBackground} alt="" fill priority sizes="(max-width: 860px) 330vw, 100vw" quality={80} placeholder="blur" className="hero-bg" />
         <div className="hero-shade" aria-hidden="true" />
         <div className="container hero-inner">
           <div>
