@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useAdmin, useResource, RecordForm, Modal, SectionHead, Notice, PROGRAM_OPTIONS, programLabel, ageText, fmtDate, money } from "./ui";
+import { useAdmin, useResource, RecordForm, Modal, SectionHead, Notice, useProgramOptions, programLabel, ageText, fmtDate, money } from "./ui";
 
-export const LEARNER_FIELDS = [
+export const learnerFields = (programOptions) => [
   { name: "firstName", label: "First name", required: true },
   { name: "lastName", label: "Surname", required: true },
   { name: "dob", label: "Date of birth", type: "date" },
   { name: "gender", label: "Gender", type: "select", options: [{ value: "girl", label: "Girl" }, { value: "boy", label: "Boy" }, { value: "other", label: "Other" }] },
-  { name: "program", label: "Class", type: "select", options: PROGRAM_OPTIONS, required: true, default: "preschool" },
+  { name: "program", label: "Class", type: "select", options: programOptions, required: true, default: "preschool" },
   { name: "status", label: "Status", type: "select", required: true, default: "active", options: [{ value: "active", label: "Active" }, { value: "waitlist", label: "Waiting list" }, { value: "left", label: "Left" }] },
   { name: "enrolledOn", label: "Start date", type: "date", default: new Date().toISOString() },
   { name: "leftOn", label: "Leaving date", type: "date" },
@@ -22,6 +22,7 @@ export const LEARNER_FIELDS = [
 ];
 
 export default function Learners({ prefill, clearPrefill }) {
+  const programOptions = useProgramOptions();
   const { call } = useAdmin();
   const [filters, setFilters] = useState({ status: "active", program: "", q: "" });
   const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v));
@@ -75,7 +76,7 @@ export default function Learners({ prefill, clearPrefill }) {
         </select>
         <select value={filters.program} onChange={(e) => setFilters({ ...filters, program: e.target.value })}>
           <option value="">All classes</option>
-          {PROGRAM_OPTIONS.map((o) => (
+          {programOptions.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
@@ -141,7 +142,7 @@ export default function Learners({ prefill, clearPrefill }) {
       {editing && (
         <Modal title={editing._id ? `${editing.firstName} ${editing.lastName}` : editing.enquiry ? "Enrol from enquiry" : "Add learner"} onClose={close} wide>
           <RecordForm
-            fields={LEARNER_FIELDS.map((f) => (f.name === "monthlyFee" ? { ...f, label: `Monthly fee${feeFor(editing.program || "preschool") ? ` (class default ${money(feeFor(editing.program || "preschool"))})` : ""}` } : f))}
+            fields={learnerFields(programOptions).map((f) => (f.name === "monthlyFee" ? { ...f, label: `Monthly fee${feeFor(editing.program || "preschool") ? ` (class default ${money(feeFor(editing.program || "preschool"))})` : ""}` } : f))}
             initial={editing}
             onSubmit={save}
             onCancel={close}

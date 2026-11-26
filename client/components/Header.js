@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { site } from "@/lib/site";
+import { useSite } from "@/components/SiteProvider";
 import Logo from "./Logo";
 
 const links = [
@@ -15,6 +15,7 @@ const links = [
 ];
 
 export default function Header() {
+  const { site } = useSite();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   if (pathname.startsWith("/admin")) return null;

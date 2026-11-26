@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { api } from "@/lib/api";
-import { programs } from "@/lib/site";
+import { useSite } from "@/components/SiteProvider";
 
 export default function EnquiryForm({ type = "enrolment", defaultProgram = "" }) {
+  const { programs } = useSite();
   const [state, setState] = useState({ status: "idle", error: "" });
   const isEnrolment = type === "enrolment";
 

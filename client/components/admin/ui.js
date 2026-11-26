@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { programs } from "@/lib/site";
+import { classGroups } from "@/lib/site";
+import { useSite } from "@/components/SiteProvider";
 
 export const AdminContext = createContext(null);
 
@@ -30,8 +31,12 @@ export function useResource(path) {
   return { ...state, reload: load, setData: (fn) => setState((s) => ({ ...s, data: typeof fn === "function" ? fn(s.data) : fn })) };
 }
 
-export const PROGRAM_OPTIONS = programs.map((p) => ({ value: p.id, label: `${p.name} (${p.group})` }));
-export const programLabel = (id) => programs.find((p) => p.id === id)?.group || (id === "unsure" ? "Not sure" : id || "—");
+// Class options with the current (editable) class names, e.g. "Twinkle Stars (Babies)".
+export function useProgramOptions() {
+  const { programs } = useSite();
+  return programs.map((p) => ({ value: p.id, label: `${p.name} (${p.group})` }));
+}
+export const programLabel = (id) => classGroups.find((p) => p.id === id)?.group || (id === "unsure" ? "Not sure" : id || "—");
 
 export const money = (n, cur = "R") => `${cur}${Math.round(n || 0).toLocaleString("en-ZA")}`;
 export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "—");

@@ -1,19 +1,21 @@
 import Link from "next/link";
 import Image from "next/image";
 import heroBackground from "@/public/hero-background.jpg";
-import { programs, site } from "@/lib/site";
+import { getSiteContent } from "@/lib/siteContent.server";
 import { getGallery } from "@/lib/gallery.server";
 import Logo from "@/components/Logo";
 import MediaGrid from "@/components/MediaGrid";
 
-const reasons = [
+const reasonsFor = (site) => [
   { icon: "🎨", title: "Play-based learning", text: "Creativity, music, stories and hands-on play that spark curiosity every day." },
   { icon: "🛡️", title: "Safe & caring", text: "A secure centre with loving, attentive practitioners who know every child by name." },
-  { icon: "🏅", title: "Registered ECD centre", text: `Registered NPO ${site.npo} with ECD ID ${site.ecdId.split(" ")[0]} (Bronze Certificate).` },
+  { icon: "🏅", title: "Registered ECD centre", text: `Registered NPO ${site.npo} with ECD ID ${site.ecdId}.` },
   { icon: "🌍", title: "Outings & celebrations", text: "Heritage days, Springbok days, zoo trips and concerts that build confidence." },
 ];
 
 export default async function Home() {
+  const { site, programs } = await getSiteContent();
+  const reasons = reasonsFor(site);
   const media = await getGallery({ limit: 12 });
   const photos = media.filter((m) => m.resourceType === "image");
   const showcase = [...media.filter((m) => m.featured), ...photos.filter((m) => !m.featured)].slice(0, 8);
@@ -109,7 +111,7 @@ export default async function Home() {
             <Link href="/enroll" className="btn btn-gold">
               Enrol now
             </Link>
-            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
+            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline-light">
               WhatsApp {site.phone}
             </a>
           </div>

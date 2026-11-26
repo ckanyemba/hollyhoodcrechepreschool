@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { site } from "@/lib/site";
+import { useSite } from "@/components/SiteProvider";
 
 export default function Footer() {
+  const { site } = useSite();
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
 
@@ -39,7 +40,7 @@ export default function Footer() {
           <p>
             <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>
             <br />
-            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
               WhatsApp us
             </a>
             <br />
