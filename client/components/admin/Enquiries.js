@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin, SectionHead, Notice, fmtDate, programLabel } from "./ui";
-import { programs } from "@/lib/site";
+import { classGroups } from "@/lib/site";
 
 export const STATUSES = [
   ["new", "New"],
@@ -103,7 +103,7 @@ export default function Enquiries({ onEnrol }) {
         />
         <select value={filters.program} onChange={(e) => setFilter("program", e.target.value)}>
           <option value="">All classes</option>
-          {programs.map((p) => (
+          {classGroups.map((p) => (
             <option key={p.id} value={p.id}>
               {p.group}
             </option>
@@ -180,7 +180,7 @@ export default function Enquiries({ onEnrol }) {
                 firstName: firstName || "",
                 lastName: rest.join(" "),
                 dob: selected.childDob,
-                program: programs.some((p) => p.id === selected.program) ? selected.program : "preschool",
+                program: classGroups.some((p) => p.id === selected.program) ? selected.program : "preschool",
                 enrolledOn: selected.startDate || new Date().toISOString(),
                 status: "active",
                 guardianName: selected.parentName,

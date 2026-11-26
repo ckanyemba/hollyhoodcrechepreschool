@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useAdmin, useResource, RecordForm, Modal, SectionHead, Notice, fmtDate, programLabel, PROGRAM_OPTIONS } from "./ui";
+import { useAdmin, useResource, RecordForm, Modal, SectionHead, Notice, fmtDate, programLabel, useProgramOptions } from "./ui";
 
-const FIELDS = [
+const staffFields = (programOptions) => [
   { name: "name", label: "Full name", required: true },
   { name: "role", label: "Role", type: "select", options: ["Principal", "Teacher", "Assistant", "Cook", "Cleaner", "Driver", "Admin", "Volunteer"].map((r) => ({ value: r, label: r })) },
-  { name: "program", label: "Class", type: "select", options: PROGRAM_OPTIONS },
+  { name: "program", label: "Class", type: "select", options: programOptions },
   { name: "phone", label: "Phone", type: "tel" },
   { name: "email", label: "Email", type: "email" },
   { name: "startDate", label: "Start date", type: "date" },
@@ -16,6 +16,7 @@ const FIELDS = [
 ];
 
 export default function Staff() {
+  const programOptions = useProgramOptions();
   const { call } = useAdmin();
   const { data, loading, error, reload } = useResource("/api/admin/staff");
   const settings = useResource("/api/admin/settings");
@@ -105,7 +106,7 @@ export default function Staff() {
       {editing && (
         <Modal title={editing._id ? editing.name : "Add staff member"} onClose={() => setEditing(null)} wide>
           <RecordForm
-            fields={FIELDS}
+            fields={staffFields(programOptions)}
             initial={editing}
             onSubmit={save}
             onCancel={() => setEditing(null)}

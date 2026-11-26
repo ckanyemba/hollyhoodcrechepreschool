@@ -13,6 +13,8 @@ const settingsSchema = new mongoose.Schema(
       },
     ],
     currency: { type: String, default: "R" },
+    // Website text overrides edited in Admin → Settings (validated by lib/siteContent.js)
+    site: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAdmin, useResource, SectionHead, Notice, programLabel, todayStr } from "./ui";
-import { programs } from "@/lib/site";
+import { classGroups } from "@/lib/site";
 
 export default function Attendance() {
   const { call } = useAdmin();
@@ -46,7 +46,7 @@ export default function Attendance() {
       <div className="toolbar">
         <select value={program} onChange={(e) => setProgram(e.target.value)}>
           <option value="">All classes</option>
-          {programs.map((p) => (
+          {classGroups.map((p) => (
             <option key={p.id} value={p.id}>
               {p.group}
             </option>

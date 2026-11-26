@@ -1,11 +1,12 @@
 import EnquiryForm from "@/components/EnquiryForm";
-import { site } from "@/lib/site";
+import { getSiteContent } from "@/lib/siteContent.server";
 import PageHero from "@/components/PageHero";
 import { heroPhotos } from "@/lib/heroPhotos";
 
 export const metadata = { title: "Contact" };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { site } = await getSiteContent();
   return (
     <>
       <PageHero
@@ -37,7 +38,7 @@ export default function ContactPage() {
               <p>
                 <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>
                 {" · "}
-                <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+                <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
                   WhatsApp
                 </a>
                 <br />

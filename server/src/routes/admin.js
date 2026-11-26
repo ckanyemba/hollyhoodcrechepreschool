@@ -11,6 +11,7 @@ const { requireAdmin } = require("../middleware/requireAdmin");
 const { crudRouter } = require("../lib/crud");
 const { buildAnalytics } = require("../lib/analytics");
 const cld = require("../lib/cloudinary");
+const { sanitizeSite } = require("../lib/siteContent");
 
 const router = express.Router();
 router.use(requireAdmin);
@@ -180,6 +181,10 @@ router.put("/settings", async (req, res, next) => {
     const s = await Settings.load();
     if (Array.isArray(req.body?.programs)) s.programs = req.body.programs;
     if (req.body?.currency) s.currency = req.body.currency;
+    if (req.body?.site && typeof req.body.site === "object") {
+      s.site = sanitizeSite(req.body.site);
+      s.markModified("site");
+    }
     await s.save();
     res.json(s);
   } catch (err) {

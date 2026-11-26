@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { getSiteContent } from "@/lib/siteContent.server";
 import PageHero from "@/components/PageHero";
 import { heroPhotos } from "@/lib/heroPhotos";
 
@@ -24,7 +24,8 @@ const day = [
   ["17:30", "Home time"],
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { site } = await getSiteContent();
   return (
     <>
       <PageHero eyebrow="About us" title="Small stars, big dreams" lead={site.intro} photo={heroPhotos.about} />

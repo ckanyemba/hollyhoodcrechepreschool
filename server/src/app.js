@@ -5,6 +5,7 @@ const enquiryRoutes = require("./routes/enquiries");
 const authRoutes = require("./routes/auth");
 const adminRoutes = require("./routes/admin");
 const mediaRoutes = require("./routes/media");
+const siteRoutes = require("./routes/site");
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use("/api", async (_req, _res, next) => {
 
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/media", mediaRoutes);
+app.use("/api/site", siteRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 
@@ -43,6 +45,7 @@ app.use((err, _req, res, _next) => {
   if (err.name === "CastError") return res.status(400).json({ error: `Invalid value for ${err.path}` });
   if (err.code === 11000) return res.status(409).json({ error: "That record already exists." });
   if (err.http_code) return res.status(502).json({ error: `Cloudinary: ${err.message}` });
+  if (err.status === 400) return res.status(400).json({ error: err.message });
   res.status(500).json({ error: "Something went wrong on our side." });
 });
 

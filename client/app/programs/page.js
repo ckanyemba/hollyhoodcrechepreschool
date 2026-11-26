@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { programs } from "@/lib/site";
+import { getSiteContent } from "@/lib/siteContent.server";
 import PageHero from "@/components/PageHero";
 import { heroPhotos } from "@/lib/heroPhotos";
 
 export const metadata = { title: "Classes" };
 
-export default function ProgramsPage() {
+export default async function ProgramsPage() {
+  const { programs } = await getSiteContent();
   return (
     <>
       <PageHero
