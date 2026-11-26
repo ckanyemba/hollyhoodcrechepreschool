@@ -1,57 +1,73 @@
-# Hollyhood Creche Center
+# Hollywood Star Nursery & Pre-School ⭐
 
-Website and admin CRM for Hollyhood Creche Center.
+*Small Stars… Big Dreams*: website and admin dashboard for Hollywood Star Pre-School, 240 Embassy Building, Bree Street, Johannesburg (ECD ID E10282156 · NPO 054-736).
 
-| Folder    | Stack                                        | Deploys to |
-| --------- | -------------------------------------------- | ---------- |
-| `client/` | Next.js (App Router), plain CSS              | Vercel     |
-| `server/` | Node.js, Express, MongoDB (Mongoose), Google sign-in | Vercel (serverless) |
+| Folder    | Stack                                                       | Deploys to          |
+| --------- | ----------------------------------------------------------- | ------------------- |
+| `client/` | Next.js (App Router), plain CSS                             | Vercel              |
+| `server/` | Node.js, Express, MongoDB (Mongoose), Google sign-in, Cloudinary | Vercel (serverless) |
 
-## What's included
+Brand colours: cream background, royal blue, and gold lettering (used on the blue bands, because gold on cream is too faint to read).
 
-**Public site** (`client/app`)
-- `/`: home page with hero, reasons to choose the centre, programmes and a call to action
-- `/about`: values and a typical day
-- `/programs`: Little Sprouts (babies), Busy Bees (toddlers), Bright Buds (preschool), Aftercare
-- `/enroll`: how enrolment works, plus an enrolment enquiry form
-- `/contact`: address, phone, hours and a contact form
+## Public website
 
-The centre's name, phone, email, address, hours and programmes all live in `client/lib/site.js`. **Replace the placeholder details there before going live.**
+`/` home · `/about` · `/programs` (Twinkle Stars, Shining Stars, Rising Stars) · `/gallery` (photos & videos from Cloudinary) · `/enroll` · `/contact`
 
-**Admin CRM** (`/admin`)
-- Staff sign in with Google. Only addresses listed in `ADMIN_EMAILS` get in.
-- Counts per status, search, and filters by status and programme
-- Open an enquiry to change its status (New → Contacted → Tour booked → Enrolled / Waitlist / Closed), add notes, or delete it
+School details, class names and the welcome text are in `client/lib/site.js`. **Opening hours there are a guess, so please confirm them.**
 
-**API** (`server/src`)
-- `POST /api/enquiries`: public form submission (rate-limited, with a honeypot field against spam bots)
-- `POST /api/auth/google`: swaps a Google ID token for an 8-hour admin session token
-- `GET /api/admin/stats`, `GET /api/admin/enquiries`, `PATCH /api/admin/enquiries/:id`, `POST /api/admin/enquiries/:id/notes`, `DELETE /api/admin/enquiries/:id`: all admin-only
+## Admin dashboard (`/admin`)
 
-## Local setup
+Staff sign in with Google; only addresses in `ADMIN_EMAILS` get in.
 
-1. **MongoDB**: create a free cluster on MongoDB Atlas (or run Mongo locally) and copy the connection string.
-2. **Google OAuth**: in Google Cloud Console → APIs & Services → Credentials, create an *OAuth client ID* (Web application). Add `http://localhost:3000` (and later your production URL) under *Authorised JavaScript origins*.
-3. **Server**
+- **Overview**: key numbers, plain-language insights, and charts with forecasts:
+  - learners enrolled (with a 3-month forecast), fees collected vs expected (with projection), class capacity and when each class will be full, weekly attendance, enquiries per month, enquiry pipeline
+  - foresight lists: fees owing, low attendance, children who will age into the next class within 6 months, birthdays this month
+- **Learners**: add/edit learners, guardians, medical notes, monthly fee, status (active / waiting list / left)
+- **Register**: daily attendance per class
+- **Fees**: who has paid this month, record payments, per-month totals
+- **Enquiries**: website enquiries with status, notes, WhatsApp link, and one-click "Enrol as learner"
+- **Staff**: staff records and learner-to-staff ratio per class
+- **Gallery**: upload photos and videos straight to Cloudinary, add captions, show or hide items on the website, feature items on the home page
+- **Settings**: class capacities and default monthly fees (these drive the forecasts)
+
+Forecasts use a weighted linear trend over the last 6 months (recent months count more), so they need at least 3 months of data before they appear.
+
+## Setup
+
+1. **MongoDB Atlas**: create a cluster and copy the connection string.
+2. **Google OAuth**: Google Cloud Console → Credentials → *OAuth client ID* (Web). Add `http://localhost:3000` and the live site URL under *Authorised JavaScript origins*.
+3. **Cloudinary**: Dashboard → Settings → API Keys. Copy the cloud name, API key and secret.
+4. **Server**
    ```bash
    cd server
-   cp .env.example .env   # fill in the values
+   cp .env.example .env   # fill in all values
    npm install
    npm run dev            # http://localhost:4000
    ```
-4. **Client**
+5. **Client**
    ```bash
    cd client
-   cp .env.example .env.local   # fill in the values
+   cp .env.example .env.local
    npm install
-   npm run dev                  # http://localhost:3000
+   npm run dev            # http://localhost:3000
    ```
+
+### Uploading the photos and videos in `Data/` to Cloudinary
+
+```bash
+cd server
+npm run upload-media            # uploads ../Data, or pass another folder path
+```
+
+Images and videos go to `hollywood-star/gallery/…` and the logo to `hollywood-star/brand/logo`. With `MONGODB_URI` set, each item is also added to the website gallery. It is safe to re-run: anything already uploaded is skipped. Afterwards, use **Admin → Gallery** to add captions, hide photos, or choose featured ones.
+
+`Data/` is git-ignored on purpose, because it contains photos of children. Make sure parents have consented to their children's photos appearing on the public website; anything can be hidden from the Gallery admin.
 
 ## Deploying to Vercel
 
 Create two Vercel projects from this repo:
 
 - **client**: Root Directory `client`. Env vars: `NEXT_PUBLIC_API_URL` (the server's URL) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
-- **server**: Root Directory `server`. Env vars: `MONGODB_URI`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAILS`, `JWT_SECRET`, and `CLIENT_ORIGIN` (the client's production URL; separate several with commas).
+- **server**: Root Directory `server`. Env vars: everything in `server/.env.example`, with `CLIENT_ORIGIN` set to the client's live URL.
 
-`server/vercel.json` sends every request to `server/api/index.js`, which wraps the Express app. In Atlas, allow access from `0.0.0.0/0` (Vercel has no fixed IP addresses).
+In Atlas, allow network access from `0.0.0.0/0` (Vercel has no fixed IP addresses).

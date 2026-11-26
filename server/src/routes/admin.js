@@ -1,14 +1,31 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Enquiry = require("../models/Enquiry");
+const Learner = require("../models/Learner");
+const Staff = require("../models/Staff");
+const Payment = require("../models/Payment");
+const Attendance = require("../models/Attendance");
+const Media = require("../models/Media");
+const Settings = require("../models/Settings");
 const { requireAdmin } = require("../middleware/requireAdmin");
+const { crudRouter } = require("../lib/crud");
+const { buildAnalytics } = require("../lib/analytics");
+const cld = require("../lib/cloudinary");
 
 const router = express.Router();
 router.use(requireAdmin);
 
 router.get("/me", (req, res) => res.json({ admin: req.admin }));
 
-// Counts per status, for the CRM dashboard.
+router.get("/analytics", async (_req, res, next) => {
+  try {
+    res.json(await buildAnalytics());
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Enquiries ----------
 router.get("/stats", async (_req, res, next) => {
   try {
     const rows = await Enquiry.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]);
@@ -81,6 +98,152 @@ router.delete("/enquiries/:id", validId, async (req, res, next) => {
   try {
     const deleted = await Enquiry.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ error: "Not found" });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Learners, staff, payments ----------
+router.use(
+  "/learners",
+  crudRouter(Learner, {
+    fields: ["firstName", "lastName", "dob", "gender", "program", "status", "enrolledOn", "leftOn", "monthlyFee", "guardianName", "guardianPhone", "guardianEmail", "address", "medicalNotes", "notes", "enquiry"],
+    searchFields: ["firstName", "lastName", "guardianName", "guardianPhone", "guardianEmail"],
+    filters: ["program", "status"],
+    sort: { firstName: 1, lastName: 1 },
+  })
+);
+
+router.use(
+  "/staff",
+  crudRouter(Staff, {
+    fields: ["name", "role", "program", "phone", "email", "startDate", "qualifications", "active", "notes"],
+    searchFields: ["name", "role", "phone", "email"],
+    filters: ["active"],
+    sort: { active: -1, name: 1 },
+  })
+);
+
+router.use(
+  "/payments",
+  crudRouter(Payment, {
+    fields: ["learner", "amount", "period", "paidOn", "method", "reference", "notes"],
+    searchFields: ["reference"],
+    filters: ["learner", "period", "method"],
+    sort: { paidOn: -1 },
+    populate: { path: "learner", select: "firstName lastName program monthlyFee" },
+  })
+);
+
+// ---------- Attendance ----------
+router.get("/attendance", async (req, res, next) => {
+  try {
+    const date = String(req.query.date || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ error: "date must be YYYY-MM-DD" });
+    const records = await Attendance.find({ date }).lean();
+    res.json({ date, records: Object.fromEntries(records.map((r) => [String(r.learner), r.present])) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/attendance", async (req, res, next) => {
+  try {
+    const { date, records } = req.body || {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return res.status(400).json({ error: "date must be YYYY-MM-DD" });
+    const entries = Object.entries(records || {}).filter(([id, v]) => mongoose.isValidObjectId(id) && typeof v === "boolean");
+    if (entries.length) {
+      await Attendance.bulkWrite(
+        entries.map(([learner, present]) => ({
+          updateOne: { filter: { date, learner }, update: { $set: { present } }, upsert: true },
+        }))
+      );
+    }
+    res.json({ ok: true, saved: entries.length });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Settings ----------
+router.get("/settings", async (_req, res, next) => {
+  try {
+    res.json(await Settings.load());
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/settings", async (req, res, next) => {
+  try {
+    const s = await Settings.load();
+    if (Array.isArray(req.body?.programs)) s.programs = req.body.programs;
+    if (req.body?.currency) s.currency = req.body.currency;
+    await s.save();
+    res.json(s);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Media (Cloudinary) ----------
+router.get("/media", async (_req, res, next) => {
+  try {
+    res.json({ items: await Media.find().sort({ featured: -1, createdAt: -1 }).lean(), cloudinary: cld.configured() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Signature for a direct browser -> Cloudinary upload (the file never passes through this server).
+router.post("/media/sign", (_req, res, next) => {
+  try {
+    const cloudinary = cld.client();
+    const timestamp = Math.round(Date.now() / 1000);
+    const folder = `${cld.FOLDER}/gallery`;
+    const signature = cloudinary.utils.api_sign_request({ timestamp, folder }, process.env.CLOUDINARY_API_SECRET);
+    res.json({ timestamp, folder, signature, apiKey: process.env.CLOUDINARY_API_KEY, cloudName: process.env.CLOUDINARY_CLOUD_NAME });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Record an upload. We re-read the asset from Cloudinary so the client can't register arbitrary URLs.
+router.post("/media", async (req, res, next) => {
+  try {
+    const { publicId, resourceType, caption, category } = req.body || {};
+    if (!publicId || !String(publicId).startsWith(`${cld.FOLDER}/`)) return res.status(400).json({ error: "Invalid upload" });
+    const asset = await cld.client().api.resource(publicId, { resource_type: resourceType === "video" ? "video" : "image" });
+    const doc = await Media.findOneAndUpdate(
+      { publicId },
+      { $set: { ...cld.toMedia(asset), caption, category: category || "Everyday" } },
+      { upsert: true, new: true, runValidators: true }
+    );
+    res.status(201).json(doc);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/media/:id", validId, async (req, res, next) => {
+  try {
+    const allowed = ["caption", "category", "visible", "featured", "takenAt"];
+    const update = Object.fromEntries(allowed.filter((k) => k in (req.body || {})).map((k) => [k, req.body[k]]));
+    const doc = await Media.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    if (!doc) return res.status(404).json({ error: "Not found" });
+    res.json(doc);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/media/:id", validId, async (req, res, next) => {
+  try {
+    const doc = await Media.findById(req.params.id);
+    if (!doc) return res.status(404).json({ error: "Not found" });
+    if (cld.configured()) await cld.client().uploader.destroy(doc.publicId, { resource_type: doc.resourceType });
+    await doc.deleteOne();
     res.json({ ok: true });
   } catch (err) {
     next(err);

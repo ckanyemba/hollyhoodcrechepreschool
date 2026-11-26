@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
+const { PROGRAMS } = require("../lib/constants");
 
-const PROGRAMS = ["babies", "toddlers", "preschool", "aftercare", "unsure"];
 const STATUSES = ["new", "contacted", "tour_booked", "enrolled", "waitlist", "closed"];
 
 const noteSchema = new mongoose.Schema(

@@ -10,7 +10,7 @@ export default function ContactPage() {
         <div className="container">
           <p className="eyebrow">Contact</p>
           <h1>We&apos;d love to hear from you</h1>
-          <p className="lead">Questions, tour bookings or just saying hello: get in touch any way you like.</p>
+          <p className="lead">Questions, visits or enrolment: call, WhatsApp, email or send us a message.</p>
         </div>
       </section>
 
@@ -19,15 +19,26 @@ export default function ContactPage() {
           <div className="contact-details">
             <div className="card">
               <h3>📍 Address</h3>
-              <p>{site.address}</p>
+              <p>
+                {site.addressLines.map((l) => (
+                  <span key={l}>
+                    {l}
+                    <br />
+                  </span>
+                ))}
+              </p>
               <a href={site.mapUrl} target="_blank" rel="noopener noreferrer">
                 Open in Google Maps →
               </a>
             </div>
             <div className="card">
-              <h3>📞 Phone & email</h3>
+              <h3>📞 Phone, WhatsApp &amp; email</h3>
               <p>
-                <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
+                <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>
+                {" · "}
+                <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+                  WhatsApp
+                </a>
                 <br />
                 <a href={`mailto:${site.email}`}>{site.email}</a>
               </p>

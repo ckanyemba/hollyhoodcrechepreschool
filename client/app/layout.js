@@ -8,9 +8,12 @@ const display = Baloo_2({ subsets: ["latin"], weight: ["600", "700", "800"], var
 const body = Nunito({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata = {
-  title: { default: `${site.name} | Daycare & Preschool`, template: `%s | ${site.name}` },
-  description: `${site.name}: ${site.tagline} Daycare for babies, toddlers and preschoolers, plus aftercare.`,
+  title: { default: `${site.name} | Nursery & Pre-School in Johannesburg`, template: `%s | ${site.name}` },
+  description: `${site.welcome} Registered ECD centre in Johannesburg CBD for babies, toddlers and pre-schoolers.`,
+  icons: { icon: "/logo.jpeg" },
 };
+
+export const viewport = { themeColor: "#1f3f99" };
 
 export default function RootLayout({ children }) {
   return (
