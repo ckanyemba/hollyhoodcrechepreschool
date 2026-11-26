@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getGallery } from "@/lib/gallery.server";
 import MediaGrid from "@/components/MediaGrid";
+import PageHero from "@/components/PageHero";
+import { heroPhotos } from "@/lib/heroPhotos";
 
 export const metadata = { title: "Gallery" };
 export const revalidate = 300;
@@ -12,13 +14,12 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <p className="eyebrow">Gallery</p>
-          <h1>Our little stars in action</h1>
-          <p className="lead">Outings, celebrations, classroom fun and everyday moments at Hollywood Star.</p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Gallery"
+        title="Our little stars in action"
+        lead="Outings, celebrations, classroom fun and everyday moments at Hollywood Star."
+        photo={heroPhotos.gallery}
+      />
 
       <section className="section">
         <div className="container">

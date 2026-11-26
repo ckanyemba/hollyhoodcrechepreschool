@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import PageHero from "@/components/PageHero";
+import { heroPhotos } from "@/lib/heroPhotos";
 
 export const metadata = { title: "About us" };
 
@@ -25,13 +27,7 @@ const day = [
 export default function AboutPage() {
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <p className="eyebrow">About us</p>
-          <h1>Small stars, big dreams</h1>
-          <p className="lead">{site.intro}</p>
-        </div>
-      </section>
+      <PageHero eyebrow="About us" title="Small stars, big dreams" lead={site.intro} photo={heroPhotos.about} />
 
       <section className="section">
         <div className="container split">

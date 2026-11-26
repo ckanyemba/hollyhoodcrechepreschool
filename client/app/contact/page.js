@@ -1,18 +1,19 @@
 import EnquiryForm from "@/components/EnquiryForm";
 import { site } from "@/lib/site";
+import PageHero from "@/components/PageHero";
+import { heroPhotos } from "@/lib/heroPhotos";
 
 export const metadata = { title: "Contact" };
 
 export default function ContactPage() {
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <p className="eyebrow">Contact</p>
-          <h1>We&apos;d love to hear from you</h1>
-          <p className="lead">Questions, visits or enrolment: call, WhatsApp, email or send us a message.</p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Contact"
+        title="We'd love to hear from you"
+        lead="Questions, visits or enrolment: call, WhatsApp, email or send us a message."
+        photo={heroPhotos.contact}
+      />
 
       <section className="section">
         <div className="container split">

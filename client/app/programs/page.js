@@ -1,20 +1,19 @@
 import Link from "next/link";
 import { programs } from "@/lib/site";
+import PageHero from "@/components/PageHero";
+import { heroPhotos } from "@/lib/heroPhotos";
 
 export const metadata = { title: "Classes" };
 
 export default function ProgramsPage() {
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <p className="eyebrow">Our classes</p>
-          <h1>Care that grows with your child</h1>
-          <p className="lead">
-            Each age group has its own class, routine and practitioners, so every child gets the attention they need.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Our classes"
+        title="Care that grows with your child"
+        lead="Each age group has its own class, routine and practitioners, so every child gets the attention they need."
+        photo={heroPhotos.classes}
+      />
 
       <section className="section">
         <div className="container program-list">
