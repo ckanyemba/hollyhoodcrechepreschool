@@ -12,6 +12,12 @@ function adminEmails() {
     .filter(Boolean);
 }
 
+// Public sign-in config for the admin page. A Google OAuth client ID is public by design
+// (it appears in every Google sign-in button); this keeps it out of the client's env vars.
+router.get("/config", (_req, res) => {
+  res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID || null });
+});
+
 // Exchange a Google ID token (from Google Identity Services on the client) for an admin session token.
 router.post("/google", async (req, res) => {
   const { credential } = req.body || {};

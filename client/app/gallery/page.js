@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getGallery } from "@/lib/media";
+import { getGallery } from "@/lib/gallery.server";
 import MediaGrid from "@/components/MediaGrid";
 
 export const metadata = { title: "Gallery" };

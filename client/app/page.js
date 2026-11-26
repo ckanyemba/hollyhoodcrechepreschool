@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { programs, site } from "@/lib/site";
-import { getGallery } from "@/lib/media";
+import { getGallery } from "@/lib/gallery.server";
 import Logo from "@/components/Logo";
 import MediaGrid from "@/components/MediaGrid";
 

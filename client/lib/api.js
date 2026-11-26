@@ -1,7 +1,7 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-
+// Browser-side API calls go to this site's own /api/* paths, which next.config.mjs
+// forwards to the Express server. No API address is exposed to the browser.
 export async function api(path, { token, method = "GET", body } = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(path, {
     method,
     headers: {
       "Content-Type": "application/json",
