@@ -79,15 +79,21 @@ img { max-width: 100%; }
 }
 
 /* Hero */
-.hero { background: radial-gradient(circle at 85% 20%, #3266d6 0, transparent 45%), var(--blue-deep); color: #e8edfb; padding: 64px 0 80px; overflow: hidden; }
-.hero h1 { color: #fff; }
-.hero .lead { color: #dbe3f8; }
+/* Hero: children's artwork photo, with a navy shade that is strongest behind the text (left)
+   and lighter on the right so the drawings show through. Navy fallback while the image loads. */
+.hero { position: relative; isolation: isolate; background: var(--blue-ink); color: #e8edfb; padding: 64px 0 80px; overflow: hidden; }
+.hero-bg { object-fit: cover; object-position: center; z-index: -2; }
+.hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(16, 32, 84, 0.9) 0%, rgba(16, 32, 84, 0.82) 45%, rgba(16, 32, 84, 0.35) 100%); }
+.hero h1 { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+.hero .lead { color: #eef2fc; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); }
 .hero-inner { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
 .hero-badge { display: grid; place-items: center; }
 .hero-badge .logo-img { width: min(340px, 80%); height: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); border: 6px solid var(--gold); }
 @media (max-width: 860px) {
   .hero-inner { grid-template-columns: 1fr; }
   .hero-badge { order: -1; }
+  /* Text spans the full width on small screens, so shade evenly */
+  .hero-shade { background: rgba(16, 32, 84, 0.84); }
   .hero-badge .logo-img { width: 180px; }
 }
 

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import heroBackground from "@/public/hero-background.jpg";
 import { programs, site } from "@/lib/site";
 import { getGallery } from "@/lib/gallery.server";
 import Logo from "@/components/Logo";
@@ -19,6 +21,8 @@ export default async function Home() {
   return (
     <>
       <section className="hero">
+        <Image src={heroBackground} alt="" fill priority sizes="100vw" placeholder="blur" className="hero-bg" />
+        <div className="hero-shade" aria-hidden="true" />
         <div className="container hero-inner">
           <div>
             <p className="eyebrow on-blue">⭐ {site.tagline}</p>
