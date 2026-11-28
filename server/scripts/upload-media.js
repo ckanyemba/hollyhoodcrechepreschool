@@ -58,11 +58,15 @@ async function main() {
         if (e.error?.http_code !== 404 && e.http_code !== 404) throw e;
         const opts = { public_id: publicId, resource_type, overwrite: false };
         result = isVideo
-          ? await cloudinary.uploader.upload_large(path.join(dir, file), { ...opts, chunk_size: 6_000_000 })
+          ? // upload_large does not return a promise of the final result; wait for its callback instead.
+            await new Promise((resolve, reject) =>
+              cloudinary.uploader.upload_large(path.join(dir, file), { ...opts, chunk_size: 6_000_000 }, (err, res) => (err ? reject(err) : resolve(res)))
+            )
           : await cloudinary.uploader.upload(path.join(dir, file), opts);
         uploaded++;
-        console.log(`${label}: uploaded -> ${result.secure_url}`);
+        console.log(`${label}: uploaded -> ${result?.secure_url}`);
       }
+      if (!result?.public_id || !result?.secure_url) throw new Error("Cloudinary returned no asset details");
       if (useDb && !isLogo) {
         await Media.updateOne(
           { publicId: result.public_id },
