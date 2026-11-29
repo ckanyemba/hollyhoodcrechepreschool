@@ -4,6 +4,7 @@ const Attendance = require("../models/Attendance");
 const Enquiry = require("../models/Enquiry");
 const Settings = require("../models/Settings");
 const { PROGRAM_AGE_MONTHS } = require("./constants");
+const { owingFor } = require("./fees");
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -111,23 +112,11 @@ async function buildAnalytics(now = new Date()) {
   const totalCapacity = settings.programs.reduce((s, p) => s + p.capacity, 0);
 
   // ---- Fees & arrears (previous 3 full months plus this month) ----
-  const feeMonths = [-3, -2, -1, 0].map((n) => addMonths(now, n));
   const arrears = active
-    .map((l) => {
-      let owing = 0;
-      const months = [];
-      for (const m of feeMonths) {
-        const k = monthKey(m);
-        if (!isActiveAt(l, monthEnd(m.getFullYear(), m.getMonth())) && k !== monthKey(now)) continue;
-        if (new Date(l.enrolledOn) > monthEnd(m.getFullYear(), m.getMonth())) continue;
-        const short = (l.monthlyFee || 0) - (paidBy[String(l._id)]?.[k] || 0);
-        if (short > 0) {
-          owing += short;
-          months.push(k);
-        }
-      }
-      return { learner: { _id: l._id, name: `${l.firstName} ${l.lastName}`, program: l.program, guardianPhone: l.guardianPhone }, owing, months };
-    })
+    .map((l) => ({
+      learner: { _id: l._id, name: `${l.firstName} ${l.lastName}`, program: l.program, guardianPhone: l.guardianPhone },
+      ...owingFor(l, paidBy[String(l._id)], now),
+    }))
     .filter((a) => a.owing > 0)
     .sort((a, b) => b.owing - a.owing);
 

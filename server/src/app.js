@@ -6,6 +6,7 @@ const authRoutes = require("./routes/auth");
 const adminRoutes = require("./routes/admin");
 const mediaRoutes = require("./routes/media");
 const siteRoutes = require("./routes/site");
+const parentRoutes = require("./routes/parent");
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use("/api/media", mediaRoutes);
 app.use("/api/site", siteRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/parent", parentRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 

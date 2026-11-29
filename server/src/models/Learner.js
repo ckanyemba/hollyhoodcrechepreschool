@@ -19,6 +19,9 @@ const learnerSchema = new mongoose.Schema(
     medicalNotes: { type: String, trim: true, maxlength: 2000 },
     notes: { type: String, trim: true, maxlength: 2000 },
     enquiry: { type: mongoose.Schema.Types.ObjectId, ref: "Enquiry" },
+    // Set when a parent edits details in the parent portal; cleared when staff mark it as seen.
+    parentUpdatedAt: { type: Date },
+    parentUpdatedFields: { type: [String], default: undefined },
   },
   { timestamps: true }
 );

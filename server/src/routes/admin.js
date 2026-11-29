@@ -7,6 +7,7 @@ const Payment = require("../models/Payment");
 const Attendance = require("../models/Attendance");
 const Media = require("../models/Media");
 const Settings = require("../models/Settings");
+const Notice = require("../models/Notice");
 const { requireAdmin } = require("../middleware/requireAdmin");
 const { crudRouter } = require("../lib/crud");
 const { buildAnalytics } = require("../lib/analytics");
@@ -136,6 +137,19 @@ router.use(
     populate: { path: "learner", select: "firstName lastName program monthlyFee" },
   })
 );
+
+// Announcements shown in the parent portal
+router.use("/notices", crudRouter(Notice, { fields: ["title", "body", "audience"], sort: { createdAt: -1 } }));
+
+// Staff have read the changes a parent made.
+router.post("/learners/:id/seen", validId, async (req, res, next) => {
+  try {
+    await Learner.findByIdAndUpdate(req.params.id, { $unset: { parentUpdatedAt: 1, parentUpdatedFields: 1 } });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ---------- Attendance ----------
 router.get("/attendance", async (req, res, next) => {

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useAdmin, useResource, RecordForm, Modal, SectionHead, Notice, useProgramOptions, programLabel, ageText, fmtDate, money } from "./ui";
 
+const PARENT_FIELDS = { guardianPhone: "the phone number", address: "the address", medicalNotes: "the medical notes" };
+
 export const learnerFields = (programOptions) => [
   { name: "firstName", label: "First name", required: true },
   { name: "lastName", label: "Surname", required: true },
@@ -15,7 +17,7 @@ export const learnerFields = (programOptions) => [
   { name: "monthlyFee", label: "Monthly fee", type: "number", min: 0, step: 10 },
   { name: "guardianName", label: "Parent / guardian" },
   { name: "guardianPhone", label: "Guardian phone", type: "tel" },
-  { name: "guardianEmail", label: "Guardian email", type: "email" },
+  { name: "guardianEmail", label: "Guardian email (parent portal sign-in)", type: "email" },
   { name: "address", label: "Home address", full: true },
   { name: "medicalNotes", label: "Allergies & medical notes", type: "textarea", full: true },
   { name: "notes", label: "Other notes", type: "textarea", full: true },
@@ -48,6 +50,12 @@ export default function Learners({ prefill, clearPrefill }) {
     if (!window.confirm(`Delete ${editing.firstName} ${editing.lastName} permanently? Their payment and attendance history will no longer show a name. Usually it is better to mark them as "Left".`)) return;
     await call(`/api/admin/learners/${editing._id}`, { method: "DELETE" });
     close();
+    reload();
+  }
+
+  async function markSeen() {
+    await call(`/api/admin/learners/${editing._id}/seen`, { method: "POST" });
+    setEditing((e) => ({ ...e, parentUpdatedAt: undefined, parentUpdatedFields: undefined }));
     reload();
   }
 
@@ -108,6 +116,7 @@ export default function Learners({ prefill, clearPrefill }) {
                   </strong>
                   {l.medicalNotes && <span className="tag tag-warn" title={l.medicalNotes}>medical</span>}
                   {l.status !== "active" && <span className="tag">{l.status}</span>}
+                  {l.parentUpdatedAt && <span className="tag tag-warn">updated by parent</span>}
                 </td>
                 <td>{programLabel(l.program)}</td>
                 <td>{ageText(l.dob)}</td>
@@ -141,6 +150,15 @@ export default function Learners({ prefill, clearPrefill }) {
 
       {editing && (
         <Modal title={editing._id ? `${editing.firstName} ${editing.lastName}` : editing.enquiry ? "Enrol from enquiry" : "Add learner"} onClose={close} wide>
+          {editing.parentUpdatedAt && (
+            <Notice tone="warning">
+              The parent changed {(editing.parentUpdatedFields || []).map((f) => PARENT_FIELDS[f] || f).join(", ")} on{" "}
+              {fmtDate(editing.parentUpdatedAt)}.{" "}
+              <button type="button" className="link-btn" onClick={markSeen}>
+                Mark as seen
+              </button>
+            </Notice>
+          )}
           <RecordForm
             fields={learnerFields(programOptions).map((f) => (f.name === "monthlyFee" ? { ...f, label: `Monthly fee${feeFor(editing.program || "preschool") ? ` (class default ${money(feeFor(editing.program || "preschool"))})` : ""}` } : f))}
             initial={editing}

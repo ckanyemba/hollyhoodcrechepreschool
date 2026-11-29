@@ -56,6 +56,8 @@ export default function Footer() {
             <br />
             <Link href="/enroll">Enrolment</Link>
             <br />
+            <Link href="/parents">Parent login</Link>
+            <br />
             <Link href="/admin">Staff login</Link>
           </p>
         </div>
