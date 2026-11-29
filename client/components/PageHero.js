@@ -14,7 +14,7 @@ export default function PageHero({ eyebrow, title, lead, photo }) {
             priority
             sizes="(max-width: 600px) 180vw, 100vw"
             placeholder="blur"
-            quality={80}
+            quality={90}
             className="hero-bg"
             style={{ objectPosition: photo.position || "center" }}
           />

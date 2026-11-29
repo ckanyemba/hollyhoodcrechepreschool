@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useAdmin, useResource, SectionHead, Notice } from "./ui";
-import { imageUrl, videoPoster } from "@/lib/media";
+import { thumbProps } from "@/lib/media";
 
 const CATEGORIES = ["Everyday", "Outings", "Celebrations", "Classroom", "Concerts", "Videos"];
 
@@ -114,7 +114,7 @@ export default function Gallery() {
         {items.map((m) => (
           <li key={m._id} className={m.visible ? "" : "is-hidden"}>
             <a href={m.url} target="_blank" rel="noopener noreferrer" className="thumb">
-              <img src={m.resourceType === "video" ? videoPoster(m.url, 300, 300) : imageUrl(m.url, 300, 300)} alt={m.caption || ""} loading="lazy" />
+              <img {...thumbProps(m, "(max-width: 600px) 45vw, 220px")} alt={m.caption || ""} loading="lazy" decoding="async" />
               {m.resourceType === "video" && <span className="play">▶</span>}
             </a>
             <input

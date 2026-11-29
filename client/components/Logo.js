@@ -9,6 +9,7 @@ export default function Logo({ size = 48, priority = false }) {
       width={size}
       height={Math.round(size * 1.08)}
       priority={priority}
+      quality={90}
       className="logo-img"
     />
   );

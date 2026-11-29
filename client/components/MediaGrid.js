@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { imageUrl, videoPoster, videoUrl } from "@/lib/media";
+import { largeUrl, thumbProps, videoPosterUrl, videoUrl } from "@/lib/media";
+
+// Matches .media-grid: one column on narrow phones, about 3 on tablets, about 4–5 on desktop.
+const THUMB_SIZES = "(max-width: 460px) 92vw, (max-width: 900px) 33vw, 290px";
 
 // Photo/video grid with a full-screen viewer.
-export default function MediaGrid({ items, size = 420 }) {
+export default function MediaGrid({ items }) {
   const [open, setOpen] = useState(null);
 
   useEffect(() => {
@@ -27,11 +30,12 @@ export default function MediaGrid({ items, size = 420 }) {
           <li key={m._id || m.publicId}>
             <button onClick={() => setOpen(i)} aria-label={m.caption || (m.resourceType === "video" ? "Play video" : "View photo")}>
               <img
-                src={m.resourceType === "video" ? videoPoster(m.url, size, size) : imageUrl(m.url, size, size)}
+                {...thumbProps(m, THUMB_SIZES)}
                 alt={m.caption || "Learners at Hollywood Star Pre-School"}
                 loading="lazy"
-                width={size}
-                height={size}
+                decoding="async"
+                width={480}
+                height={480}
               />
               {m.resourceType === "video" && <span className="play">▶</span>}
             </button>
@@ -43,9 +47,9 @@ export default function MediaGrid({ items, size = 420 }) {
         <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
           <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
             {current.resourceType === "video" ? (
-              <video src={videoUrl(current.url)} poster={videoPoster(current.url, 1200)} controls autoPlay playsInline />
+              <video src={videoUrl(current.url)} poster={videoPosterUrl(current.url)} controls autoPlay playsInline />
             ) : (
-              <img src={imageUrl(current.url, 1600)} alt={current.caption || "Gallery photo"} />
+              <img src={largeUrl(current.url)} alt={current.caption || "Gallery photo"} />
             )}
             {current.caption && <p>{current.caption}</p>}
           </div>
