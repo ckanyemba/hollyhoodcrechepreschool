@@ -76,6 +76,10 @@ The seed adds 18 learners (15 active, 2 on the waiting list, 1 who left) with gu
 
 All people are fictional (`example.com` emails, `000` phone numbers). The seed doesn't touch Settings or gallery media, so the public website is unaffected. Every record it creates is listed in a `demo_seed` collection, so removal never deletes real data. To keep demo data completely separate, point `MONGODB_URI` at a different database name first, e.g. `…mongodb.net/hollywoodstar-demo`.
 
+## SEO
+
+`/sitemap.xml` lists every public page (admin and API excluded; children’s gallery photos are deliberately not listed), and `/robots.txt` points to it. Set the server-only `SITE_URL` on the client project to your real domain (on Vercel it falls back to the production domain). Then submit `https://<your-domain>/sitemap.xml` in Google Search Console.
+
 ## Deploying to Vercel
 
 Create two Vercel projects from this repo:
