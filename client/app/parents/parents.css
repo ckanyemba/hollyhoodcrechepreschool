@@ -1,0 +1,27 @@
+.parent-login { max-width: 480px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.parent-login p { margin: 0; }
+.portal { padding-top: 40px; }
+.portal .container { display: grid; gap: 20px; max-width: 820px; }
+.portal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.portal-head h1, .portal-head p { margin: 0; }
+.portal h2 { font-size: 1.4rem; }
+.notices article { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.notices article h3 { margin: 0; font-size: 1.1rem; }
+.notices small { color: var(--ink-soft); }
+.notices p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.child-switch { display: flex; flex-wrap: wrap; gap: 8px; }
+.child-switch button { font: inherit; font-weight: 800; cursor: pointer; padding: 0.4em 1.1em; border-radius: 999px; border: 2px solid var(--blue); background: var(--surface); color: var(--blue); }
+.child-switch button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 18px; flex-wrap: wrap; }
+.tabs button { font: inherit; font-weight: 800; cursor: pointer; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 8px 14px; color: var(--ink-soft); }
+.tabs button[aria-selected="true"] { color: var(--blue-ink); border-bottom-color: var(--gold); }
+.big-figure { font-family: var(--font-display); font-size: 2rem; color: var(--blue-ink); margin: 0 0 12px; }
+.big-figure span { font-family: var(--font-body); font-size: 0.95rem; color: var(--ink-soft); }
+.att-list { list-style: none; padding: 0; margin: 0; }
+.att-list li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.att-list .in strong { color: #1e7a3c; }
+.att-list .out strong { color: #b3261e; }
+.table-scroll { overflow-x: auto; }
+.pay-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.pay-table th, .pay-table td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.saved { color: #1e7a3c; font-weight: 700; margin: 0; }

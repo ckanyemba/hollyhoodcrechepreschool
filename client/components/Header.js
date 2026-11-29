@@ -39,6 +39,9 @@ export default function Header() {
               {l.label}
             </Link>
           ))}
+          <Link href="/parents" className={pathname === "/parents" ? "active" : ""} onClick={() => setOpen(false)}>
+            Parent login
+          </Link>
           <Link href="/enroll" className="btn btn-gold" onClick={() => setOpen(false)}>
             Enrol now
           </Link>

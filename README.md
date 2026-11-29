@@ -32,6 +32,14 @@ Staff sign in with Google; only addresses in `ADMIN_EMAILS` get in.
 
 Forecasts use a weighted linear trend over the last 6 months (recent months count more), so they need at least 3 months of data before they appear.
 
+## Parent portal (`/parents`)
+
+Parents sign in with Google. Access is granted when their Google email matches the **guardian email** on an active or waiting-list learner, so check that address carefully: whoever owns it can see the child's records. One guardian email per learner; siblings with the same email appear together.
+
+Parents can see attendance (last 90 days), monthly fee, payments and any amount owing, read notices (posted in **Admin → Notices**, to everyone or one class), and update their phone, address and the child's medical notes. Edited records are tagged "updated by parent" in **Admin → Learners**.
+
+Removing or changing the guardian email, or marking the child as "Left", ends access immediately. Add `/parents`' site address to the Google OAuth *Authorised JavaScript origins* (same origin as the admin).
+
 ## Setup
 
 1. **MongoDB Atlas**: create a cluster and copy the connection string.
@@ -70,9 +78,10 @@ cd server
 npm run seed:demo            # adds fictional demo data
 npm run seed:demo -- --reset # re-creates it with dates relative to today
 npm run seed:demo:remove     # deletes exactly what the seed created
+npm run seed:demo -- --parent-email you@gmail.com   # try the parent portal with your own Google account
 ```
 
-The seed adds 18 learners (15 active, 2 on the waiting list, 1 who left) with guardians and medical notes, 8 staff, 23 enquiries at every pipeline stage, about 12 months of fee payments (including arrears and a part payment), and 14 weeks of attendance. That is enough for every chart, forecast and insight on the Overview to show something.
+The seed adds 18 learners (15 active, 2 on the waiting list, 1 who left) with guardians and medical notes, 8 staff, 23 enquiries at every pipeline stage, about 12 months of fee payments (including arrears and a part payment), 14 weeks of attendance, and 4 parent notices. That is enough for every chart, forecast and insight on the Overview to show something.
 
 All people are fictional (`example.com` emails, `000` phone numbers). The seed doesn't touch Settings or gallery media, so the public website is unaffected. Every record it creates is listed in a `demo_seed` collection, so removal never deletes real data. To keep demo data completely separate, point `MONGODB_URI` at a different database name first, e.g. `…mongodb.net/hollywoodstar-demo`.
 

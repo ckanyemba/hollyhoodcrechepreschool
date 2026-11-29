@@ -4,6 +4,9 @@
 //   npm run seed:demo            # add demo data (refuses if demo data is already present)
 //   npm run seed:demo -- --reset # remove previous demo data, then add it again (dates move to "today")
 //   npm run seed:demo:remove     # remove exactly the records this script created
+//   npm run seed:demo -- --parent-email you@gmail.com   # let that Google account try the parent portal
+//
+// If demo data from an earlier version is already present, only what is missing (notices) is added.
 //
 // Every record created is listed in the `demo_seed` collection, so removal never touches real data.
 // It does not create gallery media or change Settings, so the public website is unaffected.
@@ -15,6 +18,7 @@ const Payment = require("../src/models/Payment");
 const Attendance = require("../src/models/Attendance");
 const Enquiry = require("../src/models/Enquiry");
 const Settings = require("../src/models/Settings");
+const Notice = require("../src/models/Notice");
 
 const TRACK = "demo_seed";
 
@@ -95,9 +99,41 @@ const ENQUIRY_MESSAGES = [
   "What time do you open in the morning?",
 ];
 
+const NOTICES = [
+  { title: "December closing dates", body: "We close for the holidays on Tuesday 15 December and reopen on Monday 11 January. Please collect blankets and spare clothes before we close.", audience: "all", daysAgo: 2 },
+  { title: "Year-end concert", body: "Join us on Friday 11 December at 10:00 for our year-end concert. Each child may bring two family members.", audience: "all", daysAgo: 9 },
+  { title: "Babies: please send extra nappies", body: "With the warmer weather we are changing more often. Please send a few extra nappies and a sun hat.", audience: "babies", daysAgo: 4 },
+  { title: "Rising Stars: Grade R readiness", body: "Short parent meetings for children moving to Grade R. Ask your child's teacher for a time.", audience: "preschool", daysAgo: 6 },
+];
+
+async function addNotices(track) {
+  const docs = NOTICES.map(({ daysAgo: ago, ...n }) => ({ ...n, createdAt: daysAgo(ago), updatedAt: daysAgo(ago) }));
+  const notices = await Notice.insertMany(docs, { timestamps: false });
+  await track.updateOne({ _id: "demo" }, { $set: { notices: notices.map((n) => n._id) } });
+  console.log(`Added ${notices.length} parent notices`);
+}
+
+// Point two demo learners (one baby, one pre-schooler) at a real Google email so the portal can be tried.
+async function linkParent(track, email) {
+  const { learners = [] } = await track.findOne({ _id: "demo" });
+  const demo = { _id: { $in: learners }, status: "active" };
+  const picks = (await Promise.all(["babies", "preschool"].map((program) => Learner.findOne({ ...demo, program }).sort({ firstName: 1 })))).filter(Boolean);
+  for (const l of picks) await Learner.updateOne({ _id: l._id }, { $set: { guardianEmail: email.toLowerCase() } });
+  console.log(`Demo parent login linked to ${picks.map((l) => l.firstName).join(" and ")}`);
+}
+
+function parentEmailArg() {
+  const i = process.argv.indexOf("--parent-email");
+  if (i < 0) return null;
+  const email = process.argv[i + 1] || "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("--parent-email needs a valid email address");
+  return email;
+}
+
 async function main() {
   const mode = process.argv.includes("--remove") ? "remove" : process.argv.includes("--reset") ? "reset" : "seed";
   if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is not set (put it in server/.env)");
+  const parentEmail = parentEmailArg();
   await mongoose.connect(process.env.MONGODB_URI);
   const track = mongoose.connection.db.collection(TRACK);
   const dbName = mongoose.connection.db.databaseName;
@@ -106,7 +142,7 @@ async function main() {
   if (mode === "remove" || mode === "reset") {
     if (!existing) console.log("No demo data found.");
     else {
-      const models = { learners: Learner, staff: Staff, payments: Payment, attendance: Attendance, enquiries: Enquiry };
+      const models = { learners: Learner, staff: Staff, payments: Payment, attendance: Attendance, enquiries: Enquiry, notices: Notice };
       for (const [key, Model] of Object.entries(models)) {
         const { deletedCount } = await Model.deleteMany({ _id: { $in: existing[key] || [] } });
         console.log(`Removed ${deletedCount} ${key}`);
@@ -115,7 +151,10 @@ async function main() {
     }
     if (mode === "remove") return mongoose.disconnect();
   } else if (existing) {
-    console.log(`Demo data is already in "${dbName}" (seeded ${existing.createdAt.toISOString().slice(0, 10)}). Use --reset to recreate it or --remove to delete it.`);
+    console.log(`Demo data is already in "${dbName}" (seeded ${existing.createdAt.toISOString().slice(0, 10)}).`);
+    if (!existing.notices) await addNotices(track);
+    else console.log("Nothing missing. Use --reset to recreate it or --remove to delete it.");
+    if (parentEmail) await linkParent(track, parentEmail);
     return mongoose.disconnect();
   }
 
@@ -263,6 +302,9 @@ async function main() {
   }
   const attendance = await Attendance.insertMany(attendanceDocs);
   await save("attendance", attendance);
+
+  await addNotices(track);
+  if (parentEmail) await linkParent(track, parentEmail);
 
   console.log(`Seeded demo data into "${dbName}":`);
   console.log(`  ${learners.length} learners (${learners.filter((l) => l.status === "active").length} active, ${learners.filter((l) => l.status === "waitlist").length} waiting list, ${learners.filter((l) => l.status === "left").length} left)`);

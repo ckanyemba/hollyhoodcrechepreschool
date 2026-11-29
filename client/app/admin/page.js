@@ -13,6 +13,7 @@ import Fees from "@/components/admin/Fees";
 import Staff from "@/components/admin/Staff";
 import Enquiries from "@/components/admin/Enquiries";
 import Gallery from "@/components/admin/Gallery";
+import Notices from "@/components/admin/Notices";
 import Settings from "@/components/admin/Settings";
 
 const TOKEN_KEY = "hollywoodstar_admin_token";
@@ -22,6 +23,7 @@ const SECTIONS = [
   { id: "attendance", label: "Register", icon: "✅" },
   { id: "fees", label: "Fees", icon: "💰" },
   { id: "enquiries", label: "Enquiries", icon: "✉️" },
+  { id: "notices", label: "Notices", icon: "📣" },
   { id: "staff", label: "Staff", icon: "👩‍🏫" },
   { id: "gallery", label: "Gallery", icon: "🖼️" },
   { id: "settings", label: "Settings", icon: "⚙️" },
@@ -213,6 +215,7 @@ function Dashboard({ token, admin, signOut }) {
                 }}
               />
             )}
+            {section === "notices" && <Notices />}
             {section === "staff" && <Staff />}
             {section === "gallery" && <Gallery />}
             {section === "settings" && <Settings />}
