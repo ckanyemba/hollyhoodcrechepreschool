@@ -89,6 +89,15 @@ All people are fictional (`example.com` emails, `000` phone numbers). The seed d
 
 `/sitemap.xml` lists every public page (admin and API excluded; children’s gallery photos are deliberately not listed), and `/robots.txt` points to it. Set the server-only `SITE_URL` on the client project to your real domain (on Vercel it falls back to the production domain). Then submit `https://<your-domain>/sitemap.xml` in Google Search Console.
 
+## Tests
+
+```bash
+cd server
+npm test
+```
+
+Runs the server test suite against a temporary in-memory MongoDB (nothing touches your real database) with Google sign-in simulated. It covers staff and parent sign-in rules, role separation, the parent portal’s access limits, enquiry validation and rate limiting, admin records, settings, fees and forecasts, and the demo seed. The first run downloads a MongoDB binary, so it takes a little longer.
+
 ## Deploying to Vercel
 
 Create two Vercel projects from this repo:

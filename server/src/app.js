@@ -40,14 +40,19 @@ app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
-  console.error(err);
+  // Problems with the request body itself (from express.json): the client's fault, not a server error.
+  if (err.type === "entity.too.large") return res.status(413).json({ error: "That's too much text to send in one go. Please shorten it." });
+  if (err.type === "entity.parse.failed") return res.status(400).json({ error: "The request couldn't be read. Please try again." });
+
   if (err.name === "ValidationError") {
     return res.status(400).json({ error: `Please check: ${Object.keys(err.errors).join(", ")}` });
   }
   if (err.name === "CastError") return res.status(400).json({ error: `Invalid value for ${err.path}` });
   if (err.code === 11000) return res.status(409).json({ error: "That record already exists." });
-  if (err.http_code) return res.status(502).json({ error: `Cloudinary: ${err.message}` });
   if (err.status === 400) return res.status(400).json({ error: err.message });
+
+  console.error(err);
+  if (err.http_code) return res.status(502).json({ error: `Cloudinary: ${err.message}` });
   res.status(500).json({ error: "Something went wrong on our side." });
 });
 
